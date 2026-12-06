@@ -6,6 +6,7 @@
 <title>한국 증시 리포트</title>
 <script src="reports.js"></script>
 <script src="contents.js"></script>
+<script src="podcasts.js"></script>
 <style>
 :root{
   --primary:#0066cc;
@@ -167,6 +168,7 @@ body {
 .date-item:active { transform: scale(.97); }
 .date-item .di-date { font-size: 12px; color: inherit; }
 .date-item.active .di-date { color: inherit; }
+.date-item.channel-item { display: flex; align-items: center; gap: 6px; }
 
 /* ── Main panel (shared) ── */
 .main-panel {
@@ -565,6 +567,35 @@ body {
 .cc-summary b { color: var(--ink); }
 .cc-summary a { color: var(--primary); }
 
+/* ── Podcast (CNBC Podcast 탭) ── */
+.pc-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+.pc-badge {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--primary);
+  background: rgba(0,102,204,.1);
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+.pc-title { font-size: 14.5px; font-weight: 600; letter-spacing: -0.224px; color: var(--ink); text-decoration: none; display: block; margin: 2px 0 10px; }
+.pc-title:hover { color: var(--primary); text-decoration: underline; }
+.pc-summary {
+  font-size: 13px;
+  color: var(--ink-80);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.podcast-channel-count {
+  background: rgba(0,102,204,.1);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 400;
+  padding: 2px 9px;
+  border-radius: var(--r-pill);
+  margin-left: auto;
+}
+
 /* ── Empty state ── */
 .empty-state {
   display: flex;
@@ -592,6 +623,7 @@ body {
 <div id="top-tabs">
   <div class="top-tab active" data-view="kospi">📊 한국 증시 리포트</div>
   <div class="top-tab" data-view="content">📰 콘텐츠 요약</div>
+  <div class="top-tab" data-view="podcast">🎙️ CNBC Podcast</div>
   <div class="theme-toggle" id="theme-toggle">
     <button type="button" class="theme-btn" data-theme-choice="light" aria-label="라이트 모드">☀️</button>
     <button type="button" class="theme-btn" data-theme-choice="dark" aria-label="다크 모드">🌙</button>
@@ -618,6 +650,17 @@ body {
     <div class="main-panel">
       <div id="content-root"></div>
       <div id="content-empty" class="empty-state" style="display:none">아직 요약이 없습니다.</div>
+    </div>
+  </div>
+
+  <div id="podcast-view" class="view hidden">
+    <nav class="side-nav">
+      <div class="side-nav-title">🎙️ 채널 선택</div>
+      <div id="podcast-channel-list" class="date-list"></div>
+    </nav>
+    <div class="main-panel">
+      <div id="podcast-root"></div>
+      <div id="podcast-empty" class="empty-state" style="display:none">아직 요약이 없습니다.</div>
     </div>
   </div>
 </div>
@@ -1157,11 +1200,78 @@ function initContentView() {
   }
 }
 
+// ── CNBC Podcast (팟캐스트 요약 탭) ──
+let currentPodcastSlug = null;
+
+function renderPodcastCard(ep) {
+  const badge = [ep.date_kst, ep.minutes ? `${ep.minutes}분` : null].filter(Boolean).join(' · ');
+  const titleHtml = ep.link
+    ? `<a class="pc-title" href="${escHtml(ep.link)}" target="_blank" rel="noopener">${escHtml(ep.title)}</a>`
+    : `<div class="pc-title">${escHtml(ep.title)}</div>`;
+  return `<div class="content-card">
+    <div class="pc-header">
+      ${badge ? `<span class="pc-badge">${escHtml(badge)}</span>` : ''}
+    </div>
+    ${titleHtml}
+    <div class="pc-summary">${escHtml(ep.summary || '')}</div>
+  </div>`;
+}
+
+function renderPodcastFeed(slug) {
+  if (typeof PODCASTS === 'undefined' || !PODCASTS[slug]) return '';
+  const episodes = PODCASTS[slug].episodes || [];
+  if (!episodes.length) return '';
+  return episodes.map(renderPodcastCard).join('');
+}
+
+function showPodcastChannel(slug) {
+  currentPodcastSlug = slug;
+  const root = document.getElementById('podcast-root');
+  const empty = document.getElementById('podcast-empty');
+  const html = renderPodcastFeed(slug);
+  if (html) {
+    root.innerHTML = html;
+    empty.style.display = 'none';
+  } else {
+    root.innerHTML = '';
+    empty.style.display = 'flex';
+  }
+}
+
+function buildPodcastSidebar() {
+  const list = document.getElementById('podcast-channel-list');
+  list.innerHTML = '';
+  if (typeof PODCASTS === 'undefined') return;
+  const slugs = Object.keys(PODCASTS);
+  slugs.forEach((slug, i) => {
+    const show = PODCASTS[slug];
+    const div = document.createElement('div');
+    div.className = 'date-item channel-item' + (i === 0 ? ' active' : '');
+    div.innerHTML = `<span>${show.emoji} ${escHtml(show.name)}</span><span class="podcast-channel-count">${(show.episodes || []).length}</span>`;
+    div.addEventListener('click', () => {
+      document.querySelectorAll('#podcast-channel-list .date-item').forEach(el => el.classList.remove('active'));
+      div.classList.add('active');
+      showPodcastChannel(slug);
+    });
+    list.appendChild(div);
+  });
+}
+
+function initPodcastView() {
+  buildPodcastSidebar();
+  if (typeof PODCASTS !== 'undefined' && Object.keys(PODCASTS).length) {
+    showPodcastChannel(Object.keys(PODCASTS)[0]);
+  } else {
+    document.getElementById('podcast-empty').style.display = 'flex';
+  }
+}
+
 // ── Tab switching ──
 function switchView(view) {
   document.querySelectorAll('.top-tab').forEach(t => t.classList.toggle('active', t.dataset.view === view));
   document.getElementById('kospi-view').classList.toggle('hidden', view !== 'kospi');
   document.getElementById('content-view').classList.toggle('hidden', view !== 'content');
+  document.getElementById('podcast-view').classList.toggle('hidden', view !== 'podcast');
 }
 
 document.querySelectorAll('.top-tab').forEach(tab => {
@@ -1207,8 +1317,10 @@ applyTheme(localStorage.getItem('theme'));
   }
 
   initContentView();
+  initPodcastView();
 
-  if (params.get('tab') === 'content') switchView('content');
+  const requestedTab = params.get('tab');
+  if (requestedTab === 'content' || requestedTab === 'podcast') switchView(requestedTab);
 })();
 </script>
 </body>
