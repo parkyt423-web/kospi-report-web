@@ -1238,15 +1238,20 @@ function showPodcastChannel(slug) {
   }
 }
 
-function buildPodcastSidebar() {
+function firstNonEmptyPodcastSlug() {
+  const slugs = Object.keys(PODCASTS);
+  const withEpisodes = slugs.find(slug => (PODCASTS[slug].episodes || []).length > 0);
+  return withEpisodes || slugs[0];
+}
+
+function buildPodcastSidebar(activeSlug) {
   const list = document.getElementById('podcast-channel-list');
   list.innerHTML = '';
   if (typeof PODCASTS === 'undefined') return;
-  const slugs = Object.keys(PODCASTS);
-  slugs.forEach((slug, i) => {
+  Object.keys(PODCASTS).forEach(slug => {
     const show = PODCASTS[slug];
     const div = document.createElement('div');
-    div.className = 'date-item channel-item' + (i === 0 ? ' active' : '');
+    div.className = 'date-item channel-item' + (slug === activeSlug ? ' active' : '');
     div.innerHTML = `<span>${show.emoji} ${escHtml(show.name)}</span><span class="podcast-channel-count">${(show.episodes || []).length}</span>`;
     div.addEventListener('click', () => {
       document.querySelectorAll('#podcast-channel-list .date-item').forEach(el => el.classList.remove('active'));
@@ -1258,9 +1263,10 @@ function buildPodcastSidebar() {
 }
 
 function initPodcastView() {
-  buildPodcastSidebar();
   if (typeof PODCASTS !== 'undefined' && Object.keys(PODCASTS).length) {
-    showPodcastChannel(Object.keys(PODCASTS)[0]);
+    const initialSlug = firstNonEmptyPodcastSlug();
+    buildPodcastSidebar(initialSlug);
+    showPodcastChannel(initialSlug);
   } else {
     document.getElementById('podcast-empty').style.display = 'flex';
   }
