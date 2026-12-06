@@ -1,0 +1,59 @@
+name: CNBC Podcast Digest
+
+on:
+  schedule:
+    # content_summary(콘텐츠 요약 탭)와 동일한 주기: 매일 KST 08:00 / 13:00 / 16:00
+    # = UTC 23:00(전날) / 04:00 / 07:00
+    - cron: "5 4,7,23 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cnbc-podcast-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install dependencies
+        run: pip install -r podcast_digest/requirements.txt
+
+      - name: Run digest
+        working-directory: podcast_digest
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python squawk_digest.py
+
+      - name: Rebuild podcasts.js
+        if: always()
+        working-directory: podcast_digest
+        run: python build_podcasts_js.py ../podcasts.js
+
+      - name: Commit & push
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add podcast_digest/processed.json podcast_digest/digests podcasts.js
+          if git diff --staged --quiet; then
+            echo "변경 없음 — push 생략"
+          else
+            git commit -m "podcast: update CNBC Podcast tab"
+            git push
+          fi
