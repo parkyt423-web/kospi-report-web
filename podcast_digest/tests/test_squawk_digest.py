@@ -179,6 +179,20 @@ def test_save_digest_json_writes_per_show_file():
     assert saved["title"] == "T"
 
 
+def test_placeholder_title_numeric_detected():
+    assert sd._looks_like_placeholder_title("022222", "Morning Call") is True
+
+
+def test_placeholder_title_show_name_plus_date_detected():
+    assert sd._looks_like_placeholder_title("Fast Money 01/31/19", "Fast Money") is True
+
+
+def test_real_title_not_flagged_as_placeholder():
+    assert sd._looks_like_placeholder_title(
+        "NVIDIA 10Q Delay, AI Sell-Off and Bitcoin Breakdown", "Fast Money"
+    ) is False
+
+
 def test_split_message_under_limit():
     assert sd.split_message("short text") == ["short text"]
 

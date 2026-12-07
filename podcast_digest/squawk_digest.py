@@ -98,6 +98,17 @@ def _entry_guid(entry) -> str:
     return entry.get("id") or entry.get("link") or entry.get("title", "")
 
 
+def _looks_like_placeholder_title(title: str, show_name: str) -> bool:
+    """제목이 숫자뿐이거나 쇼 이름 + 날짜 정도로만 돼있으면(옛 아카이브 에피소드에서
+    흔함) 의미 있는 제목이 아닐 가능성이 높다 — 처리는 계속하되 로그로 남긴다."""
+    t = title.strip()
+    if re.fullmatch(r"[\d\s/.\-]+", t):
+        return True
+    if re.fullmatch(re.escape(show_name) + r"[\s\d/.\-]*", t, flags=re.IGNORECASE):
+        return True
+    return False
+
+
 # ── RSS ───────────────────────────────────────────────────────────────────
 
 def get_feed_url(podcast_id: str) -> str:
@@ -326,7 +337,9 @@ def process_episode(show: dict, entry, all_processed: dict, bot_token: str, chat
     show_slug, show_name, show_emoji, podcast_id = show["slug"], show["name"], show["emoji"], show["id"]
     processed = all_processed[show_slug]
 
-    title = entry.get("title", "(제목 없음)")
+    title = entry.get("title", "(제목 없음)").strip() or "(제목 없음)"
+    if _looks_like_placeholder_title(title, show_name):
+        print(f"[경고] [{show_name}] 제목이 의미 없어 보임({title!r}) — 에피소드 메타데이터 확인 필요")
     guid = _entry_guid(entry)
     show_notes_raw = entry.get("summary", "") or entry.get("description", "")
     duration_raw = entry.get("itunes_duration")
