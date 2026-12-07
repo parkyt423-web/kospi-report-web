@@ -50,7 +50,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add podcast_digest/processed.json podcast_digest/digests podcasts.js
+          git add podcasts.js
+          [ -f podcast_digest/processed.json ] && git add podcast_digest/processed.json
+          [ -d podcast_digest/digests ] && git add podcast_digest/digests
           if git diff --staged --quiet; then
             echo "변경 없음 — push 생략"
           else
