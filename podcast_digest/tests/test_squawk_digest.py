@@ -68,6 +68,30 @@ def test_first_run_only_processes_latest(monkeypatch):
     assert "guid-newest" not in processed["guids"]
 
 
+def test_first_run_trim_keeps_most_recent_guids(monkeypatch):
+    """회귀 테스트: MAX_RECENT_GUIDS를 넘는 대형 피드에서 첫 실행 후 trim이
+    '가장 오래된' 쪽이 아니라 '가장 최근' 쪽을 남겨야 한다.
+    (append 순서가 반대였던 버그 — 최신 에피소드가 전부 날아가 옛날 에피소드가
+    "새 에피소드"로 재처리되는 사고가 있었음)"""
+    n = sd.MAX_RECENT_GUIDS + 50
+    fake_entries = [{"id": f"guid-{i}", "title": f"Episode {i}"} for i in range(n)]
+    # entries[0]이 최신 — 번호가 클수록 최신이라고 가정, 역순으로 구성
+    fake_entries = list(reversed(fake_entries))  # entries[0] = Episode n-1 (최신)
+
+    monkeypatch.setattr(sd.feedparser, "parse", lambda url: type("F", (), {"entries": fake_entries})())
+
+    processed = {"guids": [], "count": 0}
+    result = sd.select_new_episodes("http://fake", processed)
+    sd.save_all_processed({"show": processed})
+    reloaded = sd.load_all_processed()["show"]
+
+    assert [e["title"] for e in result] == [f"Episode {n - 1}"]  # 최신 1편만 처리 대상
+    # 두 번째로 최신인 에피소드(바로 다음 실행에서 또 안 집혀야 할 것)는 살아있어야 한다
+    assert "guid-" + str(n - 2) in reloaded["guids"]
+    # 가장 오래된 에피소드는 trim으로 잘려나가는 게 정상(용량 제한)
+    assert "guid-0" not in reloaded["guids"]
+
+
 def test_new_episodes_returned_oldest_first(monkeypatch):
     _patch_feed(monkeypatch)
     processed = {"guids": ["guid-oldest"], "count": 1}

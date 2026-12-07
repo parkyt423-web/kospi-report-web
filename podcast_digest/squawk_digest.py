@@ -37,7 +37,7 @@ DRY_RUN = os.environ.get("DRY_RUN") == "1"
 CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-sonnet-5")
 
 CHUNK_SECONDS = 1200  # 20분
-MAX_RECENT_GUIDS = 300
+MAX_RECENT_GUIDS = 2500  # 이 쇼들의 피드가 과거 에피소드를 수천 건까지 유지해서 여유있게 잡음
 TELEGRAM_LIMIT = 3900
 
 PROCESSED_PATH = Path(__file__).parent / "processed.json"
@@ -121,7 +121,7 @@ def select_new_episodes(feed_url: str, processed: dict) -> list:
         if not entries:
             return []
         newest, older = entries[0], entries[1:]
-        for e in older:
+        for e in reversed(older):  # 오래된 것부터 append — 뒤에서 N개 자를 때 "최근 것"이 남게
             guid = _entry_guid(e)
             if guid not in processed["guids"]:
                 processed["guids"].append(guid)
