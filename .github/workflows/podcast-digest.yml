@@ -58,5 +58,13 @@ jobs:
             echo "변경 없음 — push 생략"
           else
             git commit -m "podcast: update CNBC Podcast tab"
-            git push
+            for i in 1 2 3 4 5; do
+              if git push; then
+                break
+              fi
+              echo "push 실패 — 원격 변경분 받아서 재시도 ($i/5)"
+              git fetch origin main
+              git rebase origin/main || { git rebase --abort; exit 1; }
+              sleep 5
+            done
           fi
