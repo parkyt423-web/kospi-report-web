@@ -29,7 +29,7 @@ CNBC 팟캐스트 3개(**Morning Call / Squawk Pod / Fast Money**)의 새 에피
 
 - 쇼마다 **첫 실행에서는 과거 에피소드를 한꺼번에 처리하지 않고, 가장 최신 1편만** 처리합니다.
   나머지 과거 에피소드는 "처리 완료"로만 표시되어 건너뜁니다.
-- 이후에는 예약 실행(매일 KST 08:00 / 13:00 / 16:00 — content_summary "콘텐츠 요약" 탭과 동일 주기)이
+- 이후에는 예약 실행(매일 KST 08:00 — content_summary "콘텐츠 요약" 탭과 동일 주기)이
   새 에피소드를 자동으로 감지합니다. 새 에피소드가 없는 쇼는 그냥 건너뜁니다.
 - `podcast_digest/processed.json`, `podcast_digest/digests/`, 루트의 `podcasts.js`는 실행이
   끝날 때마다 이 저장소에 자동으로 커밋됩니다. `processed.json`이 있어야 같은 에피소드를 두 번

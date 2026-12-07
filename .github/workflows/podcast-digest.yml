@@ -2,9 +2,8 @@ name: CNBC Podcast Digest
 
 on:
   schedule:
-    # content_summary(콘텐츠 요약 탭)와 동일한 주기: 매일 KST 08:00 / 13:00 / 16:00
-    # = UTC 23:00(전날) / 04:00 / 07:00
-    - cron: "5 4,7,23 * * *"
+    # content_summary(콘텐츠 요약 탭)와 동일한 주기: 매일 KST 08:00 = UTC 23:00(전날)
+    - cron: "5 23 * * *"
   workflow_dispatch: {}
 
 permissions:
