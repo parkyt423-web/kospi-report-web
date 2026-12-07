@@ -1,8 +1,6 @@
 {
   "morning_call": {
     "guids": [
-      "461d467a-15d8-4b7c-a689-420343d0b5b6",
-      "13aa84ae-ba4a-48da-8fc7-b127523e0f44",
       "4ca403b4-1478-46c3-ba7b-253879c7cf5f",
       "1970aa29-dbd7-4f9a-aa78-c08878ede745",
       "bdc75d9a-dc29-4b73-bd29-c7554d181173",
@@ -300,14 +298,14 @@
       "7f7c4652-3f8f-11eb-94e2-ff0a75c0f3ca",
       "30b7bf64-3ec8-11eb-81df-fbc594cb771a",
       "3bbd26ce-3e00-11eb-8db0-3f43a5a8e8a7",
-      "7139d10a-3647-11eb-bd41-5b11c7a1fe66"
+      "7139d10a-3647-11eb-bd41-5b11c7a1fe66",
+      "ff78357c-5d53-4584-9ef4-402c83f6ce92",
+      "d78e88c1-b72b-4a5e-9acc-78d2f67a8081"
     ],
-    "count": 0
+    "count": 2
   },
   "squawk_pod": {
     "guids": [
-      "0e95e7d8-e0a1-11ea-bf67-6701f7f38bfa",
-      "4ef9f878-de4e-11ea-a6c0-4ba30b57f87b",
       "d3df3948-dd7e-11ea-a6c1-777ad0fea033",
       "d0ce2eaa-dcb9-11ea-98fa-a36ce2896c01",
       "09fd4108-dbec-11ea-887a-abeeec49bf9b",
@@ -605,14 +603,14 @@
       "ff53fddc-e06f-11e9-a79d-9346d5736a49",
       "9fb8f0c8-dfb4-11e9-b5d7-030df25b0d97",
       "b708ae78-dfb2-11e9-bbbf-c7305f3aa8ab",
-      "38578750-de42-11e9-8149-a78aa3a87532"
+      "38578750-de42-11e9-8149-a78aa3a87532",
+      "fe59dcde-e16e-11ea-b867-17b351eb038f",
+      "172b3f52-e23f-11ea-a100-fb26a2eb4315"
     ],
-    "count": 0
+    "count": 2
   },
   "fast_money": {
     "guids": [
-      "gid://art19-episode-locator/V0/GuLqsK56aVpFWhtpBmgtLv6PM-efJ-_yfjsaki-SLFY",
-      "gid://art19-episode-locator/V0/AVozqSgixPIGeJhUvsvqoH8OlTKCEgVeUfEWiwDtpcQ",
       "gid://art19-episode-locator/V0/10B0Rft0XTVBCZlyFBty_pwiuV3NbiiNPmZ_4UuLT90",
       "gid://art19-episode-locator/V0/dGLJl9FK-6FYaiT9WaDqo23KMw004NxzUJrB_DCZ1XI",
       "gid://art19-episode-locator/V0/FOvgdUhDyxndwKFI-Ts1HdImP-D_H5eF-HxyoQzZqA4",
@@ -910,8 +908,10 @@
       "gid://art19-episode-locator/V0/QyG_2cYbsTuC7MB9J8RfvLvvsHU7Jk_HvJ-5ZQqie28",
       "gid://art19-episode-locator/V0/t-qS1_0VHxA1tLanfy2s01atnL6lZacfiveArG6pLcs",
       "http://podcast.cnbc.com/FastMoney-102717.mp3",
-      "http://podcast.cnbc.com/FastMoney-102617.mp3"
+      "http://podcast.cnbc.com/FastMoney-102617.mp3",
+      "gid://art19-episode-locator/V0/36HXDAVPYCvJSPpqWzg8TraGV1yu5YFiQBzZQ5wqLoI",
+      "gid://art19-episode-locator/V0/CGl6V03Lg0qLOY-nvasqgNBwZRdRzOVpqR2txV8GQWE"
     ],
-    "count": 0
+    "count": 2
   }
 }
