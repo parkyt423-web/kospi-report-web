@@ -2,8 +2,10 @@ name: CNBC Podcast Digest
 
 on:
   schedule:
-    # content_summary(콘텐츠 요약 탭)와 동일한 주기: 매일 KST 08:00 = UTC 23:00(전날)
-    - cron: "5 23 * * *"
+    # content_summary(콘텐츠 요약 탭)와 동일한 주기: 매일 KST 08:00 전후 = UTC 23:00(전날) 전후.
+    # 정시(:00~:05) 근처는 GitHub 스케줄 트리거가 혼잡으로 씹히는 경우가 있어
+    # 정시에서 떨어진 분(:27)으로 둠 — 공식 문서 권장사항.
+    - cron: "27 23 * * *"
   workflow_dispatch: {}
 
 permissions:
