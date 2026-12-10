@@ -574,6 +574,18 @@ body {
 .cc-summary a { color: var(--primary); }
 
 /* ── Podcast (CNBC Podcast 탭) ── */
+.podcast-channel-list { flex: none !important; }
+.podcast-date-list { flex: 1; }
+.podcast-date-header {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.224px;
+  color: var(--ink);
+  margin: 32px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
+}
+.podcast-date-header:first-child { margin-top: 0; }
 .pc-header { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
 .pc-badge {
   font-size: 11px;
@@ -627,7 +639,7 @@ body {
 <body>
 
 <div id="top-tabs">
-  <div class="top-tab active" data-view="kospi">📊 Must Read Report</div>
+  <div class="top-tab active" data-view="kospi">📊 Korean stock market</div>
   <div class="top-tab" data-view="content">📰 콘텐츠 요약</div>
   <div class="top-tab" data-view="podcast">🎙️ CNBC Podcast</div>
   <div class="theme-toggle" id="theme-toggle">
@@ -662,7 +674,9 @@ body {
   <div id="podcast-view" class="view hidden">
     <nav class="side-nav">
       <div class="side-nav-title">🎙️ 채널 선택</div>
-      <div id="podcast-channel-list" class="date-list"></div>
+      <div id="podcast-channel-list" class="date-list podcast-channel-list"></div>
+      <div class="side-nav-title">📅 날짜 바로가기</div>
+      <div id="podcast-date-list" class="date-list podcast-date-list"></div>
     </nav>
     <div class="main-panel">
       <div id="podcast-root"></div>
@@ -1209,6 +1223,18 @@ function initContentView() {
 // ── CNBC Podcast (팟캐스트 요약 탭) ──
 let currentPodcastSlug = null;
 
+function kstDateKey(publishedUtc) {
+  // ISO UTC 타임스탬프 → KST(UTC+9) 기준 YYYYMMDD
+  if (!publishedUtc) return '';
+  const d = new Date(publishedUtc);
+  if (isNaN(d.getTime())) return '';
+  const kst = new Date(d.getTime() + 9 * 3600 * 1000);
+  const y = kst.getUTCFullYear();
+  const m = String(kst.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(kst.getUTCDate()).padStart(2, '0');
+  return `${y}${m}${day}`;
+}
+
 function renderPodcastCard(ep) {
   const badge = [ep.date_kst, ep.minutes ? `${ep.minutes}분` : null].filter(Boolean).join(' · ');
   const titleHtml = ep.link
@@ -1223,11 +1249,45 @@ function renderPodcastCard(ep) {
   </div>`;
 }
 
+function podcastEpisodeDates(slug) {
+  if (typeof PODCASTS === 'undefined' || !PODCASTS[slug]) return [];
+  const episodes = PODCASTS[slug].episodes || [];
+  return [...new Set(episodes.map(ep => kstDateKey(ep.published_utc)).filter(Boolean))];
+}
+
 function renderPodcastFeed(slug) {
   if (typeof PODCASTS === 'undefined' || !PODCASTS[slug]) return '';
   const episodes = PODCASTS[slug].episodes || [];
   if (!episodes.length) return '';
-  return episodes.map(renderPodcastCard).join('');
+  let html = '';
+  let lastDate = null;
+  for (const ep of episodes) {
+    const d = kstDateKey(ep.published_utc);
+    if (d && d !== lastDate) {
+      html += `<div class="podcast-date-header" data-date="${d}">${fmtDate(d)}</div>`;
+      lastDate = d;
+    }
+    html += renderPodcastCard(ep);
+  }
+  return html;
+}
+
+function buildPodcastDateList(slug) {
+  const list = document.getElementById('podcast-date-list');
+  list.innerHTML = '';
+  const dates = podcastEpisodeDates(slug); // 최신순 (episodes 배열 순서를 따름)
+  dates.forEach((d, i) => {
+    const div = document.createElement('div');
+    div.className = 'date-item' + (i === 0 ? ' active' : '');
+    div.innerHTML = `<div>${fmtDate(d)}</div>`;
+    div.addEventListener('click', () => {
+      document.querySelectorAll('#podcast-date-list .date-item').forEach(el => el.classList.remove('active'));
+      div.classList.add('active');
+      const target = document.querySelector(`.podcast-date-header[data-date="${d}"]`);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    list.appendChild(div);
+  });
 }
 
 function showPodcastChannel(slug) {
@@ -1235,6 +1295,7 @@ function showPodcastChannel(slug) {
   const root = document.getElementById('podcast-root');
   const empty = document.getElementById('podcast-empty');
   const html = renderPodcastFeed(slug);
+  buildPodcastDateList(slug);
   if (html) {
     root.innerHTML = html;
     empty.style.display = 'none';
