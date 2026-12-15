@@ -1505,9 +1505,10 @@
       "a75584c0-c73e-4da2-a831-9128cbf22868",
       "04889500-e8b3-44ed-837b-a7cf22533ca6",
       "c89ad44d-3d1b-4f5d-9077-a76ef8441fcf",
-      "c41568f9-5d0a-4d43-805c-5564dc8c31ee"
+      "c41568f9-5d0a-4d43-805c-5564dc8c31ee",
+      "3343cabd-ca6d-44e9-8128-a96f4bd6053d"
     ],
-    "count": 6
+    "count": 7
   },
   "squawk_pod": {
     "guids": [
@@ -5895,8 +5896,9 @@
       "eecc98dd-7b80-40f4-bc92-c8e891fb0931",
       "7035658d-6e3e-4838-a222-830c77b66895",
       "f4ec7fd6-6eb5-4b3e-a11d-ad18726ee651",
-      "a92240f0-d1ab-49ec-ab40-b42decef6529"
+      "a92240f0-d1ab-49ec-ab40-b42decef6529",
+      "a1444326-1e7d-4638-a8ed-0bc56f75c2fa"
     ],
-    "count": 5
+    "count": 6
   }
 }
